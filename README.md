@@ -2,7 +2,7 @@
 
 Lightweight memory layout visualizer and CPU-only IR extractor for **AscendNPU-IR (BiShengIR)** `PlanMemory` dumps (`memory_info*.json`), with built-in on-chip scratchpad specs for **Ascend 950 (`dav-c310`)** and **Ascend 910B**.
 
-![Demo UB Layout](assets/demo_ub_layout.png)
+![Demo UB Layout](assets/rmsnorm_8192_light.png)
 
 ## Features
 
