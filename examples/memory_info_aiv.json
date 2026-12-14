@@ -1,0 +1,140 @@
+{
+  "Header": {
+    "KernelName": "fused_add_rmsnorm_kernel"
+  },
+  "Record": [
+    {
+      "error_info": "",
+      "memory_info_array": [
+        {
+          "alloc_time_in_ir": 21,
+          "buffer": "%alloc = memref.alloc() : memref<8192xbf16, #hivm.address_space<ub>>",
+          "extent": 131072,
+          "is_tmpbuf": false,
+          "life_time_in_ir": [
+            21,
+            43
+          ],
+          "offset": [
+            0
+          ],
+          "source_location": "loc(\"/home/triton/ascend/bishengir-memviz/out_rmsnorm_8192/fused_add_rmsnorm_kernel.before_planmem.mlir\":122:14)"
+        },
+        {
+          "alloc_time_in_ir": 32,
+          "buffer": "%alloc_3 = memref.alloc() : memref<8192xbf16, #hivm.address_space<ub>>",
+          "extent": 131072,
+          "is_tmpbuf": false,
+          "life_time_in_ir": [
+            32,
+            43
+          ],
+          "offset": [
+            16384
+          ],
+          "source_location": "loc(\"/home/triton/ascend/bishengir-memviz/out_rmsnorm_8192/fused_add_rmsnorm_kernel.before_planmem.mlir\":136:16)"
+        },
+        {
+          "alloc_time_in_ir": 73,
+          "buffer": "%alloc_20 = memref.alloc() {alignment = 64 : i64} : memref<8192xbf16, #hivm.address_space<ub>>",
+          "extent": 262144,
+          "is_tmpbuf": false,
+          "life_time_in_ir": [
+            73,
+            76
+          ],
+          "offset": [
+            32768
+          ],
+          "source_location": "loc(\"/home/triton/ascend/bishengir-memviz/out_rmsnorm_8192/fused_add_rmsnorm_kernel.before_planmem.mlir\":176:17)"
+        },
+        {
+          "alloc_time_in_ir": 43,
+          "buffer": "%alloc_8 = memref.alloc() {alignment = 64 : i64} : memref<8192xf32, #hivm.address_space<ub>>",
+          "extent": 262144,
+          "is_tmpbuf": false,
+          "life_time_in_ir": [
+            43,
+            73
+          ],
+          "offset": [
+            32768
+          ],
+          "source_location": "loc(\"/home/triton/ascend/bishengir-memviz/out_rmsnorm_8192/fused_add_rmsnorm_kernel.before_planmem.mlir\":147:16)"
+        },
+        {
+          "alloc_time_in_ir": 48,
+          "buffer": "%alloc_11 = memref.alloc() {alignment = 64 : i64} : memref<f32, #hivm.address_space<ub>>",
+          "extent": 32,
+          "is_tmpbuf": false,
+          "life_time_in_ir": [
+            48,
+            50
+          ],
+          "offset": [
+            65536
+          ],
+          "source_location": "loc(\"/home/triton/ascend/bishengir-memviz/out_rmsnorm_8192/fused_add_rmsnorm_kernel.before_planmem.mlir\":152:17)"
+        },
+        {
+          "alloc_time_in_ir": 57,
+          "buffer": "%alloc_14 = memref.alloc() {alignment = 64 : i64} : memref<1xf32, #hivm.address_space<ub>>",
+          "extent": 32,
+          "is_tmpbuf": false,
+          "life_time_in_ir": [
+            57,
+            70
+          ],
+          "offset": [
+            65568
+          ],
+          "source_location": "loc(\"/home/triton/ascend/bishengir-memviz/out_rmsnorm_8192/fused_add_rmsnorm_kernel.before_planmem.mlir\":161:17)"
+        },
+        {
+          "alloc_time_in_ir": 53,
+          "buffer": "%alloc_12 = memref.alloc() {alignment = 64 : i64} : memref<1xf32, #hivm.address_space<ub>>",
+          "extent": 32,
+          "is_tmpbuf": false,
+          "life_time_in_ir": [
+            53,
+            57
+          ],
+          "offset": [
+            65568
+          ],
+          "source_location": "loc(\"/home/triton/ascend/bishengir-memviz/out_rmsnorm_8192/fused_add_rmsnorm_kernel.before_planmem.mlir\":157:17)"
+        },
+        {
+          "alloc_time_in_ir": 55,
+          "buffer": "%alloc_13 = memref.alloc() {alignment = 64 : i64} : memref<1xf32, #hivm.address_space<ub>>",
+          "extent": 32,
+          "is_tmpbuf": false,
+          "life_time_in_ir": [
+            55,
+            57
+          ],
+          "offset": [
+            65600
+          ],
+          "source_location": "loc(\"/home/triton/ascend/bishengir-memviz/out_rmsnorm_8192/fused_add_rmsnorm_kernel.before_planmem.mlir\":159:17)"
+        },
+        {
+          "alloc_time_in_ir": 61,
+          "buffer": "%alloc_16 = memref.alloc() : memref<8192xbf16, #hivm.address_space<ub>>",
+          "extent": 131072,
+          "is_tmpbuf": false,
+          "life_time_in_ir": [
+            61,
+            73
+          ],
+          "offset": [
+            65632
+          ],
+          "source_location": "loc(\"/home/triton/ascend/bishengir-memviz/out_rmsnorm_8192/fused_add_rmsnorm_kernel.before_planmem.mlir\":164:17)"
+        }
+      ],
+      "scope": "ub",
+      "status": "success"
+    }
+  ]
+}
