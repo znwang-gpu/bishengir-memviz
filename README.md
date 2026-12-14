@@ -1,25 +1,91 @@
 # bishengir-memviz
 
-A lightweight, publication-ready memory layout visualizer for **AscendNPU-IR (BiShengIR)** `PlanMemory` dumps (`memory_info.json`), with built-in on-chip scratchpad specs for **Ascend 950 (`dav-c310`)** and **Ascend 910B**.
+Lightweight memory layout visualizer and CPU-only IR extractor for **AscendNPU-IR (BiShengIR)** `PlanMemory` dumps (`memory_info*.json`), with built-in on-chip scratchpad specs for **Ascend 950 (`dav-c310`)** and **Ascend 910B**.
 
 ![Demo UB Layout](assets/demo_ub_layout.png)
 
-## Why This Tool?
+## Features
 
-Unlike GPUs with hardware-managed L1/L2 caches, DaVinci NPUs rely on compiler-managed on-chip scratchpads (UB / L1 / L0). `PlanMemoryPass` in `AscendNPU-IR` statically assigns physical byte offsets, reuses dead buffers via liveness intervals, and expands multi-buffered ping-pong slots.
-
-When debugging **UB overflow**, **fragmentation**, or **Multi-Buffer pressure** on Ascend 950 / 910B, raw `memory_info.json` and MLIR dumps are hard to read. `bishengir-memviz` turns `memory_info.json` into:
-- **2D Liveness ?Physical Offset layouts** (light & dark themes)
-- **Hardware capacity limit lines** for Ascend 950 SIMD (`248 KB UB`), Ascend 950 MIX (`216 KB UB`, minus `32 KB` SIMT D-Cache), and Ascend 910B (`192 KB UB`)
-- **Compiler efficiency metrics**: Peak Usage, Naive Total Allocation, **Memory Reuse Ratio**, and **Packing Efficiency** (fragmentation check)
-- **Multi-Buffer Ping/Pong hatching** (`slot 0` solid vs `slot >= 1` hatched)
-- **Zero-dependency standalone interactive HTML viewer** (`--html`) with hover tooltips
+- **2D Liveness x Physical Offset Plot** (`light` & `dark` themes) with a right-side **Buffer Inspector** showing SSA names, shapes, exact byte offsets, and liveness intervals.
+- **Built-in Ascend Scratchpad Limits** (from `NPUTargetSpec.td`):
+  - `950-simd`: `248 KB` UB / `256 KB` L0C
+  - `950-mix` (`vf_mode<MIX>`, minus `32 KB` SIMT D-Cache): `216 KB` UB
+  - `910b` (A2/A3): `192 KB` UB / `128 KB` L0C
+- **Compiler Metrics**: Peak Usage, 32B-Aligned Naive Sum, **Memory Reuse Ratio**, and **Packing Efficiency**.
+- **Multi-Buffer Visualization**: Slot 0 (Ping) solid vs Slot >= 1 (Pong) hatched (`///`).
+- **Interactive HTML Viewer**: Zero-dependency standalone SVG+HTML (`--html`) with hover tooltips.
+- **One-Shot Extractor (`extract_meminfo.py`)**: Extracts `memory_info*.json` directly from Triton-Ascend `*.ttadapter` / `*.bcmlir` on CPU, with automatic **LLVM 20+ -> LLVM 19** `bufferization.to_tensor` syntax normalization.
 
 ## Quick Start
 
-### 1. Export `memory_info.json` from `AscendNPU-IR`
+### 1. Try Immediately (No Ascend Hardware Required)
+
 ```bash
-bishengir-opt your_kernel.mlir \
-  -hacc-append-device-spec=target=Ascend950PR_950z \
-  -hivm-plan-memory=enable-memory-display=true \
-  -split-input-file -o /dev/null
+pip install -r requirements.txt
+
+# Light PNG + interactive HTML using the bundled Fused Add+RMSNorm (N=8192) dump
+python3 memviz.py examples/memory_info_aiv.json \
+  --arch 950-simd --theme light \
+  -o rmsnorm_8192_light.png \
+  --html rmsnorm_8192.html
+
+# Dark PNG with full 248 KB hardware scale
+python3 memviz.py examples/memory_info_aiv.json \
+  --arch 950-simd --theme dark --show-limit always \
+  -o rmsnorm_8192_dark.png
+```
+
+### 2. Extract & Visualize from Triton-Ascend IR (CPU-Only)
+
+Requires a local CPU build of [AscendNPU-IR](https://gitcode.com/Ascend/ascendnpu-ir):
+
+```bash
+export BISHENGIR_BIN_DIR=/path/to/AscendNPU-IR/build/install/bin
+
+# One-shot: ttadapter / bcmlir -> pre-PlanMemory IR -> memory_info_aiv.json -> PNG + HTML
+python3 extract_meminfo.py path/to/fused_add_rmsnorm_kernel.ttadapter \
+  --target Ascend950PR_9579 \
+  --out-dir out_rmsnorm \
+  --plot --arch 950-simd --theme light --html
+```
+
+Or run directly on an `AscendNPU-IR` HIVM `.mlir` test file:
+
+```bash
+python3 extract_meminfo.py /path/to/AscendNPU-IR/bishengir/test/Dialect/HIVM/PlanMemory/plan-memory-print.mlir \
+  --from-hivm --target Ascend950PR_950z \
+  --out-dir out_lit \
+  --plot --arch 950-simd --theme dark --html
+```
+
+### 3. Dump Real Kernel IR on Ascend 950PR
+
+See `examples/fused_add_rmsnorm_demo.py` (LLM `bf16` I/O + `fp32` compute dual-output kernel):
+
+```bash
+TRITON_ALWAYS_COMPILE=1 TRITON_KERNEL_DUMP=1 TRITON_DUMP_DIR=./dump_rmsnorm \
+  python3 examples/fused_add_rmsnorm_demo.py --rows 512 --cols 8192 --dtype bf16
+```
+
+## CLI Options (`memviz.py`)
+
+| Flag | Default | Description |
+|---|---|---|
+| `--scope` | `ub` | Memory scope (`ub`, `l1`, `l0a`, `l0b`, `l0c`, etc.) |
+| `--arch` | `950-simd` | Preset: `950-simd` (248KB), `950-mix` (216KB), `910b` (192KB) |
+| `--limit-kb` | preset | Custom hardware capacity limit in KB |
+| `--show-limit` | `auto` | `auto`, `always`, or `never` |
+| `--theme` | `light` | `light` or `dark` |
+| `--html` | `None` | Export standalone interactive HTML+SVG viewer |
+| `--kernel` | last | Kernel index or `KernelName` (for multi-kernel JSON) |
+| `--list-scopes` | `False` | List kernels and memory scopes in JSON |
+
+## Related Work
+
+- **Deep-Dive Series (Zhihu / Chinese)**: *From GPU to Ascend 950: Triton-Ascend Memory Compilation* - [Episode 0](https://zhuanlan.zhihu.com/p/2114720733654013378)
+- **AMD RDNA3 Kernels**: [hip-rdna](https://github.com/znwang-gpu/hip-rdna)
+- **Upstream Triton PRs**: [triton#12967](https://github.com/triton-lang/triton/pull/12967) | [triton-ascend#3842](https://github.com/triton-lang/triton-ascend/pull/3842)
+
+## License
+
+MIT
