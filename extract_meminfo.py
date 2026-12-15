@@ -177,6 +177,11 @@ def main() -> None:
         default="",
         help="Extra options appended to -hivm-plan-memory=... (e.g. 'mem-plan-mode=global-work-space-plan')",
     )
+    parser.add_argument(
+        "--no-triton-multi-buffer",
+        action="store_true",
+        help="Disable Triton-Ascend auto multi-buffer & blockify flags (single-buffer baseline)",
+    )
     parser.add_argument("--keep-log", action="store_true", help="Save full bishengir-compile stderr log")
 
     # Optional one-shot plotting via memviz.py
@@ -222,8 +227,18 @@ def main() -> None:
             "--mlir-disable-threading",
             "--mlir-print-ir-before=hivm-plan-memory",
             "--mlir-print-ir-module-scope",
-            str(compile_input),
         ]
+        if not args.no_triton_multi_buffer:
+            compile_cmd.extend([
+                "--enable-auto-multi-buffer=true",
+                "--limit-auto-multi-buffer-of-local-buffer=no-limit",
+                "--enable-auto-blockify-loop",
+                "--enable-auto-bind-sub-block=true",
+                "--enable-optimized-metaop=true",
+                "--disable-ffts",
+                "--enable-vf-merge-level=1",
+            ])
+        compile_cmd.append(str(compile_input))
         print(f"[1/3] Running bishengir-compile ({args.target})...")
         proc = subprocess.run(compile_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
 
